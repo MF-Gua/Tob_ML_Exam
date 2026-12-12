@@ -1,7 +1,7 @@
 """
 prepare.py — Datapreparation af NSL-KDD
 
-Pipeline (i præsentations-rækkefølge):
+Pipeline
   1. Indlæsning og oprydning   : CSV/TXT uden header -> navngivne kolonner, drop difficulty
   2. Label-encoding            : binary target, normal=0 / attack=1
   3. Kategoriske features      : one-hot encoding (protocol_type, service, flag)
@@ -88,8 +88,8 @@ def add_binary_label(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def prepare() -> None:
-    train_df = load_split(RAW_DIR / "KDDTrain+.txt")
-    test_df = load_split(RAW_DIR / "KDDTest+.txt")
+    train_df = load_split(RAW_DIR / "Train.txt")
+    test_df = load_split(RAW_DIR / "Test.txt")
 
     train_df = add_binary_label(train_df)
     test_df = add_binary_label(test_df)
