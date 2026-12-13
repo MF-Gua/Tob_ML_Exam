@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="da">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Network anomaly detection</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+  textarea { width: 100%; box-sizing: border-box; }
+</style>
+<h1>Network anomaly detection</h1>
+<p>Indsæt én række fra Test.txt.</p>
+<textarea id="line" rows="5"></textarea>
+<p><button id="go">Klassificér</button></p>
+<p id="out" aria-live="polite"></p>
+<script>
+document.getElementById("go").onclick = async () => {
+  const out = document.getElementById("out");
+  try {
+    const res = await fetch("/predict", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ line: document.getElementById("line").value }),
+    });
+    const data = await res.json();
+    out.textContent = res.ok
+      ? `${data.prediction} (P(angreb) = ${data.p_attack.toFixed(4)})`
+      : `Fejl: ${data.detail}`;
+  } catch (error) {
+    out.textContent = "Kunne ikke kontakte serveren.";
+  }
+};
+</script>
+</html>
