@@ -4,7 +4,6 @@ train.py.
 Arkitektur:
   Input (122)  ->  Dense(64, ReLU)  ->  Dense(32, ReLU)  ->  Dense(1, sigmoid)
 
-Mapping til eksamensspørgsmål:
   - Vægte/bias      : hver Dense indeholder weights + biases (lærte parametre)
   - Hidden layers   : de to lag med ReLU mellem input og output => "deep"
   - Forward prop.   : hvert batch: vægtet sum + bias -> ReLU -> næste lag -> sigmoid
@@ -37,7 +36,7 @@ VALIDATION_SPLIT = 0.1  # 10% af train holdes tilbage til validering/early stopp
 
 
 def build_model(n_features: int) -> tf.keras.Model:
-    """Bygger arkitekturen ovenfor. Kommentarerne er spørgsmål-mappingen."""
+
     model = tf.keras.Sequential([
         # Input-laget repræsenterer én netværksforbindelse (122 skalerede features)
         tf.keras.layers.Input(shape=(n_features,)),
@@ -66,7 +65,6 @@ def build_model(n_features: int) -> tf.keras.Model:
 
 
 def train() -> None:
-    # GPU-verifikation: smid KV outputtet ved eksamen, hvis spurt om hardware
     gpus = tf.config.list_physical_devices("GPU")
     print(f"[hardware] GPU'er fundet: {gpus if gpus else 'ingen — CPU bruges'}")
 

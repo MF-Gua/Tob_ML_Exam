@@ -68,7 +68,7 @@ def load_split(path: Path) -> pd.DataFrame:
     # difficulty er evaluerings-metadata, ikke en feature -> drop
     df = df.drop(columns=[DIFFICULTY_COL])
 
-    # Verificér (i stedet for at antage): manglende værdier og dubletter
+    # Verificér: manglende værdier og dubletter
     n_missing = int(df.isna().sum().sum())
     n_dupes = int(df.duplicated().sum())
     print(f"[load] {path.name}: {len(df):,} rækker, {df.shape[1]} kolonner, "
