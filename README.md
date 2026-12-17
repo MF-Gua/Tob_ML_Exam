@@ -1,19 +1,35 @@
-Network anomaly detection (NSL-KDD)
+# Network anomaly detection (NSL-KDD)
 
-Binær klassifikation (normal / angreb) med et DNN i Keras.
+Binær klassifikation (normal / angreb) af netværksforbindelser med et DNN i Keras, et supplerende autoencoder-eksperiment og en lille webserver (ONNX + FastAPI).
 
-Data: https://www.kaggle.com/datasets/anushonkar/network-anamoly-detection Læg Train.txt og Test.txt i data/raw/.
+Data: https://www.kaggle.com/datasets/anushonkar/network-anamoly-detection
+Læg `Train.txt` og `Test.txt` i `data/raw/`.
 
-bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-python src/prepare.py
-python src/train.py
-python src/evaluate.py   # tal og figurer i reports/
+## Kørsel
 
-Testresultat: accuracy 79,1 %, recall 69,2 %, ROC-AUC 0,868. Træningen er ikke seedet, så en ny kørsel giver lidt andre tal.
+Kræver Python 3.12. Kør fra projektets rodmappe:
 
+```bash
+python -m venv .venv
+source .venv/bin/activate        # fish: source .venv/bin/activate.fish
+pip install -r requirements.txt -r requirements-web.txt
 
+python src/prepare.py            # forbehandling, gemmer data/processed/
+python src/evaluate.py           # evaluering af DNN, tal og figurer i reports/
+python src/autoencoder.py        # eksperiment 2: autoencoder
+python -m uvicorn web.app:app    # webserver på http://127.0.0.1:8000
+```
+
+`models/nslkdd_dnn.keras` er allerede trænet og ligger i repoet. `python src/train.py` træner DNN'et igen og **overskriver** den fil. Kør kun scriptet, hvis modellen skal trænes om. Træningen er ikke seedet, så tallene bliver lidt anderledes.
+
+## Resultater (testsættet, threshold 0,5)
+
+| Model | Accuracy | Recall | ROC-AUC |
+|---|---|---|---|
+| DNN (122-64-32-1) | 79,1 % | 69,2 % | 0,868 |
+| Autoencoder (threshold = 95-percentil af normal validerings-trafik) | ca. 87 % | ca. 83 % | |
+
+Autoencoderens tal varierer lidt fra kørsel til kørsel. Se rapporten for en diskussion, bl.a. af at thresholdet er sammenlignet på testsættet.
 
 ## Webserver (ONNX + FastAPI)
 
@@ -32,20 +48,16 @@ web/index.html
 
 ### Opsætning og start
 
-Kør fra projektets rodmappe:
+Kør fra projektets rodmappe, med virtuelt miljø aktivt:
 
 ```bash
-pip install -r requirements-web.txt
-uvicorn web.app:app
+pip install -r requirements.txt -r requirements-web.txt
+python -m uvicorn web.app:app
 ```
 
 Åbn http://127.0.0.1:8000, indsæt en række fra `data/raw/Test.txt`, og klik på **Klassificér**.
 
-Hvis installationen giver versionskonflikter, er disse pakker nok til at køre serveren:
-
-```bash
-pip install fastapi uvicorn onnxruntime joblib numpy scikit-learn
-```
+Brug `python -m uvicorn` og ikke bare `uvicorn`, så serveren sikkert kører med det virtuelle miljøs Python og ikke en systeminstallation.
 
 ### Eksportér modellen til ONNX (kun hvis `.onnx`-filen mangler)
 
@@ -68,7 +80,7 @@ curl -X POST http://127.0.0.1:8000/predict \
 Svar:
 
 ```json
-{"p_attack": 0.98, "prediction": "attack"}
+{"p_attack": 1.0, "prediction": "attack"}
 ```
 
 `prediction` er `attack`, hvis `p_attack` er mindst 0,5. Ugyldige rækker (for få værdier eller ukendt kategori) giver status 422 med en fejlbesked.
@@ -81,5 +93,5 @@ Svar:
 ### Begrænsninger
 
 - Serveren bruger DNN-modellen. Autoencoderen er kun et eksperiment og serveres ikke.
-- Modellen er trænet på data fra 1998 og er ikke egnet til rigtig overvågning af netværkstrafik.
+- Modellen er trænet på simuleret data fra 1998 og er ikke egnet til rigtig overvågning af netværkstrafik.
 - Input skal være en færdig NSL-KDD-række. Serveren udregner ikke selv features som `count` eller `dst_host_srv_count` ud fra rå pakker.
